@@ -18,10 +18,10 @@ packages:
     minorVersion: "2.6.0"
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk.git
-    from: "13.2.0"
+    from: "13.3.0"
   Sentry:
     url: https://github.com/getsentry/sentry-cocoa.git
-    from: "9.36.1"
+    from: "9.37.0"
 
 targets:
   Bazar:
