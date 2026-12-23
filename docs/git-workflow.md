@@ -43,27 +43,13 @@ unpushed local commits, it needs its own `bunx nitro prepare` and its own SwiftP
 anything typechecks or builds, and it splits the Xcode DerivedData the codegen script looks in.
 If an agent harness offers to isolate the session in one, decline and stay in the main checkout.
 
-## Never open a pull request
+## Dependency review
 
-This is a solo project: CI (Tests + Deploy) runs on `main` pushes only, so a pull request
-is pure ceremony. **Never open one, never suggest one.** On "push", the work goes straight to
-`origin/main` — even from a feature branch (see _Push protocol_ below).
-
-The one exception is **Renovate**, which opens its own dependency PRs and merges them itself once
-the test workflows pass — the PR is the bot's review surface, not ours. `renovate.json` groups
-every non-major bump into a single squashed automerged PR, keeps majors separate, and pins the two
-versions the Cloud Function build cannot survive (`graphql` < 17, `firebase-admin` < 14 — the Nitro
-firebase preset installs `firebase-functions@latest` with npm, whose peer ranges reject them).
-Leave those pins in place; a red Renovate PR is a real incompatibility, not a flake.
-
-The nightly run needs a `RENOVATE_TOKEN` repository secret — a fine-grained PAT on this repo
-with **Contents**, **Issues**, **Pull requests** and **Workflows** in read/write, plus **Commit
-statuses** in read. `GITHUB_TOKEN` cannot stand in: the PRs it opens never trigger the
-`pull_request` test workflows the automerge waits on, and it is forbidden from editing
-`.github/workflows/`, which is half of what Renovate bumps here. The action exits in seconds on
-a missing secret (`'token' MUST be passed using its input or the 'RENOVATE_TOKEN' environment
-variable`) and nothing else fails, so the schedule can rot unnoticed — check the Renovate run
-after any change to the secret.
+The scheduled dependency agent is the only exception to the direct push policy.
+It reviews the [shared inventory](https://github.com/moifort/polyforms-stack/blob/5e78d0a/rules/12-ci.md#renovate-inventory),
+checks open work and local compatibility pins in `renovate.json`, then delivers updates
+through a PR with passing tests. Keep `main` for direct development work. The workflow
+uses the temporary read-only Actions token. Deployment remains on main.
 
 ## Never push until asked
 
